@@ -49,12 +49,12 @@ Check: <command, input, or observation that reproduces the claim>
 
 ## Repo notes
 
-The Zed extension for Marko: a small Rust crate (`src/lib.rs`) compiled to wasm by Zed, plus `extension.toml`, `languages/marko/` (language config and query overrides), and no test suite or CI.
+The Zed extension for Marko: a small Rust crate (`src/lib.rs`) compiled to wasm by Zed, plus `extension.toml`, `languages/marko/` (language config and query overrides), unit tests for the pure helpers in `src/lib.rs` (`cargo test`, on the host), and no CI.
 
 **Reproduce a claim.** Install the extension as a dev extension in Zed (Extensions view, "Install Dev Extension", pointed at this checkout), then open a `.marko` file. Highlighting, injection, and language-server behavior are all observed in the editor; say in the item what you opened and what you saw. `cargo build --release --target wasm32-wasip1` catches compile errors without launching Zed.
 
-**Guard tests.** There are none. An item's check line is a Zed observation or a `cargo` command, and a fix is verified by reinstalling the dev extension.
+**Guard tests.** Only the pure helpers in `src/lib.rs` (version and range checks) have unit tests; a fix there gets one. Anything else is checked by a Zed observation or a `cargo` command, and verified by reinstalling the dev extension.
 
-**Pre-ship.** `cargo build` (or the wasm target build) and `cargo fmt`. Reinstall the dev extension and confirm the behavior in a real `.marko` file.
+**Pre-ship.** `cargo build` (or the wasm target build), `cargo test` and `cargo fmt`. Reinstall the dev extension and confirm the behavior in a real `.marko` file.
 
 **Gotchas.** The grammar is not vendored: `extension.toml` pins marko-js/tree-sitter by `rev`, so a highlighting defect is usually a grammar or `queries/` defect in that repo, and the fix there is invisible here until the `rev` is bumped. The comment above `[grammars.marko]` documents pointing `repository` at a local checkout for development; do not commit that. Version bumps in `extension.toml` are what the Zed extension registry consumes.
